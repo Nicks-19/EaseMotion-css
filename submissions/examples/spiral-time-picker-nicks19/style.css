@@ -1,0 +1,115 @@
+:root {
+  --ease-spiral-bg: rgba(255, 255, 255, 0.03);
+  --ease-spiral-border: rgba(255, 255, 255, 0.1);
+  --ease-spiral-hours: #38bdf8;   /* Light Blue Accent */
+  --ease-spiral-minutes: #818cf8; /* Indigo Accent */
+  --ease-spiral-knob-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
+}
+
+/* The Main Picker Container */
+.ease-spiral-picker {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: none; /* Prevent scrolling on mobile while dragging */
+}
+
+/* A Track (Either Hours or Minutes) */
+.ease-spiral-track {
+  position: absolute;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  
+  /* Apply the dynamic rotation mapped from JS */
+  transform: rotate(var(--rotation, 0deg));
+  /* Smooth transition when the dial is tapped/snapped, but disabled during drag via JS if needed (omitted here for simplicity) */
+  transition: transform 0.1s ease-out;
+}
+
+/* The SVG circle for the visual track line */
+.ease-spiral-svg {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+}
+
+.ease-spiral-svg circle {
+  fill: var(--ease-spiral-bg);
+  stroke: var(--ease-spiral-border);
+  stroke-width: 2;
+  transition: stroke 0.3s ease;
+}
+
+/* Hover effects on the track */
+.ease-spiral-track:hover .ease-spiral-svg circle {
+  stroke: rgba(255, 255, 255, 0.2);
+}
+
+/* The draggable Knob on the track */
+.ease-spiral-knob {
+  position: absolute;
+  top: -10px; /* Aligned to the top edge (12 o'clock) */
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  z-index: 10;
+  
+  /* EaseMotion physics for hover scale */
+  transform: scale(1);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+}
+
+.ease-spiral-track:hover .ease-spiral-knob {
+  transform: scale(1.2);
+}
+
+.ease-spiral-track:active .ease-spiral-knob {
+  transform: scale(0.9);
+}
+
+/* 
+  Specific Sizing & Colors for Hours Track (Outer) 
+*/
+.ease-track-hours {
+  width: 240px;
+  height: 240px;
+  z-index: 2;
+}
+
+.ease-track-hours .ease-spiral-knob {
+  background: var(--ease-spiral-hours);
+  box-shadow: 0 0 15px var(--ease-spiral-hours);
+}
+
+/* 
+  Specific Sizing & Colors for Minutes Track (Inner) 
+*/
+.ease-track-minutes {
+  width: 180px;
+  height: 180px;
+  z-index: 3;
+}
+
+.ease-track-minutes .ease-spiral-knob {
+  background: var(--ease-spiral-minutes);
+  box-shadow: 0 0 15px var(--ease-spiral-minutes);
+}
+
+/* Center pivot point (aesthetic) */
+.ease-spiral-center {
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-radius: 50%;
+  z-index: 5;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.3), 0 0 10px rgba(255,255,255,0.2);
+}

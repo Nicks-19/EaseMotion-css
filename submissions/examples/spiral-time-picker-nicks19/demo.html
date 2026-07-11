@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spiral Time Picker - Music Player Theme</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #0f172a; /* Deep slate / Music app dark mode */
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #fff;
+    }
+
+    .demo-player-card {
+      background: #1e293b;
+      border-radius: 32px;
+      padding: 40px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255,255,255,0.1);
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .demo-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .demo-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #94a3b8;
+      margin: 0 0 8px 0;
+    }
+
+    .demo-time-display {
+      font-size: 3rem;
+      font-weight: 300;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+    }
+    
+    .demo-time-display span {
+      color: #38bdf8; /* Brand accent */
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="demo-player-card">
+    <div class="demo-header">
+      <p class="demo-title">Set Alarm</p>
+      <h1 class="demo-time-display" id="time-display">07:<span>30</span></h1>
+    </div>
+
+    <!-- The Spiral Time Picker Component -->
+    <div class="ease-spiral-picker" id="spiral-picker">
+      
+      <!-- Outer Track: Hours -->
+      <div class="ease-spiral-track ease-track-hours" style="--rotation: 210deg;">
+        <div class="ease-spiral-knob"></div>
+        <svg class="ease-spiral-svg" viewBox="0 0 240 240">
+          <circle cx="120" cy="120" r="110"></circle>
+        </svg>
+      </div>
+
+      <!-- Inner Track: Minutes -->
+      <div class="ease-spiral-track ease-track-minutes" style="--rotation: 180deg;">
+        <div class="ease-spiral-knob"></div>
+        <svg class="ease-spiral-svg" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="80"></circle>
+        </svg>
+      </div>
+      
+      <!-- Center pivot -->
+      <div class="ease-spiral-center"></div>
+      
+    </div>
+  </div>
+
+  <!-- Tiny interaction script to simulate dial turning -->
+  <script>
+    const hourTrack = document.querySelector('.ease-track-hours');
+    const minuteTrack = document.querySelector('.ease-track-minutes');
+    const display = document.getElementById('time-display');
+    
+    let isDragging = false;
+    let currentTrack = null;
+    
+    function updateDisplay(hDeg, mDeg) {
+      // Map 0-360 degrees to 1-12 hours and 0-59 minutes
+      let hours = Math.round((hDeg / 360) * 12);
+      if (hours === 0) hours = 12;
+      
+      let minutes = Math.round((mDeg / 360) * 60);
+      if (minutes === 60) minutes = 0;
+      
+      display.innerHTML = `${hours.toString().padStart(2, '0')}:<span>${minutes.toString().padStart(2, '0')}</span>`;
+    }
+
+    function calculateDegree(e, track) {
+      const rect = track.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const x = e.clientX || e.touches?.[0].clientX;
+      const y = e.clientY || e.touches?.[0].clientY;
+      
+      // Calculate angle in degrees
+      let rad = Math.atan2(y - centerY, x - centerX);
+      let deg = rad * (180 / Math.PI) + 90; // Add 90 to start 0 at top
+      if (deg < 0) deg += 360;
+      
+      return deg;
+    }
+
+    function handleStart(e) {
+      const track = e.target.closest('.ease-spiral-track');
+      if (track) {
+        isDragging = true;
+        currentTrack = track;
+        handleMove(e);
+      }
+    }
+
+    function handleMove(e) {
+      if (!isDragging || !currentTrack) return;
+      e.preventDefault();
+      
+      const deg = calculateDegree(e, currentTrack);
+      currentTrack.style.setProperty('--rotation', `${deg}deg`);
+      
+      // Update display values
+      const hDeg = parseFloat(getComputedStyle(hourTrack).getPropertyValue('--rotation'));
+      const mDeg = parseFloat(getComputedStyle(minuteTrack).getPropertyValue('--rotation'));
+      updateDisplay(hDeg, mDeg);
+    }
+
+    function handleEnd() {
+      isDragging = false;
+      currentTrack = null;
+    }
+
+    const picker = document.getElementById('spiral-picker');
+    picker.addEventListener('mousedown', handleStart);
+    document.addEventListener('mousemove', handleMove);
+    document.addEventListener('mouseup', handleEnd);
+    
+    picker.addEventListener('touchstart', handleStart, {passive: false});
+    document.addEventListener('touchmove', handleMove, {passive: false});
+    document.addEventListener('touchend', handleEnd);
+  </script>
+</body>
+</html>
